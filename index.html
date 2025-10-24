@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Perpajakan</title>
+    <title>Kuis Saya</title>
+
+    <style>
+        /* Ini adalah area CSS */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #0008ef;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Memanggil "class" quiz-container */
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            width: 500px;
+            overflow: hidden;
+        }
+
+        .quiz-header {
+            padding: 2rem;
+        }
+
+        /* Memanggil "id" question */
+        #question {
+            margin: 0 0 1.5rem 0;
+            text-align: center;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        li {
+            margin-bottom: 1rem;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+        
+        /* Saat kursor mouse di atas <li> */
+        li:hover {
+            background-color: #f9f9f9;
+        }
+
+        label {
+            cursor: pointer;
+            display: block;
+            padding: 0.8rem 1rem;
+        }
+        
+        /* Memanggil "tag" button */
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            display: block;
+            width: 100%;
+            padding: 1.25rem;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        /* Style untuk feedback */
+        #feedback {
+            margin-top: 1.5rem;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        /* Style untuk menonaktifkan pilihan */
+        li.disabled {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container" id="quiz">
+        <div class="quiz-header">
+            <h2 id="question">Teks Pertanyaan Akan Muncul di Sini</h2>
+            <ul>
+                <li>
+                    <label for="a">
+                        <input type="radio" name="answer" id="a" class="answer">
+                        <span id="a_text">Pilihan A</span>
+                    </label>
+                </li>
+                <li>
+                    <label for="b">
+                        <input type="radio" name="answer" id="b" class="answer">
+                        <span id="b_text">Pilihan B</span>
+                    </label>
+                </li>
+                <li>
+                    <label for="c">
+                        <input type="radio" name="answer" id="c" class="answer">
+                        <span id="c_text">Pilihan C</span>
+                    </label>
+                </li>
+                <li>
+                    <label for="d">
+                        <input type="radio" name="answer" id="d" class="answer">
+                        <span id="d_text">Pilihan D</span>
+                    </label>
+                </li>
+            </ul>
+            
+            <p id="feedback"></p>
+            
+        </div>
+        <button id="submit">Kirim Jawaban</button>
+    </div>
+    <script>
+        // --- 1. DATABASE SOAL ---
+        // Kita simpan soal dalam bentuk array of objects
+        const quizData = [
+            {
+                question: "apa itu pajak penghasilan?",
+                a: "Pajak atas penghasilan yang diterima oleh individu atau badan",
+                b: "Pajak atas penjualan barang dan jasa",
+                c: "Pajak atas properti dan tanah",
+                d: "Pajak atas kendaraan bermotor",
+                correct: "a", // 'c' adalah id dari input yang benar
+                explanation: "Pajak Penghasilan (PPh) adalah pajak yang dikenakan atas penghasilan yang diterima oleh individu atau badan, sesuai dengan ketentuan perpajakan yang berlaku di Indonesia."
+            },
+            {
+                question: "siapakah menteri keuangan indonesia saat ini?",
+                a: "Sri Mulyani Indrawati",
+                b: "Agus Martowardojo",
+                c: "Bahlil Lahadalia",
+                d: "Purbaya Yudhi Santoso",
+                correct: "d",
+                explanation: "Purbaya Yudhi Santoso adalah Menteri Keuangan Indonesia saat ini, yang menjabat mulai 2025."
+            },
+             {
+                question: "undang undang perpajakan di indonesia yang terbaru adalah?",
+                a: "UU No. 7 Tahun 2021",
+                b: "UU no 11 tahun 2020",
+                c: "UU no 6 tahun 1983",
+                d: "UU no 16 tahun 2009",
+                correct: "a",
+                explanation: "Undang-Undang No. 7 Tahun 2021 tentang Harmonisasi Peraturan Perpajakan adalah undang-undang perpajakan terbaru di Indonesia yang menggantikan beberapa ketentuan dalam undang-undang sebelumnya."
+            },
+             {
+                question: "apa kepanjangan dari PPN?",
+                a: "Pajak Penghasilan Negara",
+                b: "Pajak Pertambahan Nilai",
+                c: "Pajak Perdagangan Nasional",
+                d: "Pajak Pengeluaran Negara",
+                correct: "b",
+                explanation: "PPN adalah singkatan dari Pajak Pertambahan Nilai, yaitu pajak yang dikenakan atas setiap pertambahan nilai dari barang atau jasa dalam proses produksi dan distribusi."
+            },
+             {
+                question: "Dibawah ini yang bukan objek pajak adalah?",
+                a: "Penghasilan dari usaha",
+                b: "Penjualan barang kena pajak",
+                c: "Warisan yang diterima",
+                d: "Hadiah dari undian",
+                correct: "c",
+                explanation: "Warisan yang diterima bukan merupakan objek pajak menurut peraturan perpajakan di Indonesia."
+            },
+             {
+                question:"siapa rektor uin malang saat ini?",
+                a: "Prof. Dr. H. Abdul Haris, M.Ag.",
+                b: "Prof. Dr. H. Masrukhi, M.Ag.",
+                c: "Prof. Dr. H. Moh. Alvin Febriansyah, M.Ak., CPA., CA.,BKP.,Phd.",
+                d: "Prof. Dr. Hj. Ilfi Nur Diana, M.si",
+                correct: "d",
+                explanation: "prof. Dr. Hj. Ilfi Nur Diana, M.si adalah rektor UIN Maulana Malik Ibrahim Malang saat ini."
+            },
+             {
+                question: "berapa maksimal tanggungan PTKP untuk wajib pajak orang pribadi?",
+                a: "3 tanggungan",
+                b: "2 tanggungan",
+                c: "1 tanggungan",
+                d: "5 tanggungan",
+                correct: "a",
+                explanation: "PTKP (Penghasilan Tidak Kena Pajak) untuk wajib pajak orang pribadi di Indonesia dapat ditambah dengan tanggungan maksimal sebanyak 3 orang."
+            },
+            {
+                question:"apa kepanjangan NPWP?",
+                a: "Nomor Pokok Warga Pajak",
+                b: "Nomor Penting Wajib Pajak",
+                c: "Nomor Pokok Wajib Pajak",
+                d: "Nomor Penting Warga Pajak",
+                correct: "c",
+                explanation: "NPWP adalah singkatan dari Nomor Pokok Wajib Pajak, yaitu nomor identifikasi yang diberikan kepada wajib pajak sebagai sarana administrasi perpajakan."
+            },
+            {
+                question:"apa kepanjangan dari DJP?",
+                a: "Direktorat Jenderal Pajak",
+                b: "Departemen Jenderal Pajak",
+                c: "Direktorat Jenderal Perpajakan",
+                d: "Departemen Jenderal Perpajakan",
+                correct: "a",
+                explanation: "DJP adalah singkatan dari Direktorat Jenderal Pajak, yaitu lembaga di bawah Kementerian Keuangan yang bertanggung jawab dalam pengelolaan perpajakan di Indonesia."
+            },
+            {
+                question:"apa itu SPT Tahunan?",
+                a: "Surat Pemberitahuan Tagihan",
+                b: "Surat Pemberitahuan Tahunan",
+                c: "Surat Pemberitahuan Transaksi",
+                d: "Surat Pemberitahuan Tanggungan",
+                correct: "b",
+                explanation: "SPT Tahunan adalah Surat Pemberitahuan Tahunan, yaitu laporan yang wajib disampaikan oleh wajib pajak kepada Direktorat Jenderal Pajak mengenai penghasilan, harta, dan kewajiban perpajakan selama satu tahun pajak."
+            },
+            // Anda bisa tambahkan soal lain di sini
+        ];
+
+        // --- 2. MENGAMBIL ELEMEN HTML ---
+        // Kita "kenalkan" JavaScript dengan elemen-elemen HTML kita
+        const quiz = document.getElementById('quiz');
+        const answerEls = document.querySelectorAll('.answer');
+        const answerLabels = document.querySelectorAll('li'); 
+        const questionEl = document.getElementById('question');
+        const a_text = document.getElementById('a_text');
+        const b_text = document.getElementById('b_text');
+        const c_text = document.getElementById('c_text');
+        const d_text = document.getElementById('d_text');
+        const submitBtn = document.getElementById('submit');
+        const feedbackEl = document.getElementById('feedback');
+
+        // --- 3. VARIABEL BANTU ---
+        // Variabel untuk melacak kita ada di soal nomor berapa dan skornya
+        let currentQuiz = 0; 
+        let score = 0; 
+
+        // --- 4. FUNGSI UNTUK MEMUAT SOAL ---
+        // Fungsi ini bertugas menampilkan soal dan pilihan ke layar
+        function loadQuiz() {
+            deselectAnswers(); // Hapus centang lama
+            enableAnswers(); // Aktifkan lagi pilihan
+            feedbackEl.innerHTML = ""; // Kosongkan feedback
+            submitBtn.innerText = "Kirim Jawaban"; // Set teks tombol
+
+            // Ambil data soal saat ini
+            const currentQuizData = quizData[currentQuiz];
+
+            // Masukkan data ke elemen HTML
+            questionEl.innerText = currentQuizData.question;
+            a_text.innerText = currentQuizData.a;
+            b_text.innerText = currentQuizData.b;
+            c_text.innerText = currentQuizData.c;
+            d_text.innerText = currentQuizData.d;
+        }
+
+        // --- 5. FUNGSI-FUNGSI BANTU LAINNYA ---
+        
+        // Fungsi untuk menonaktifkan pilihan setelah dijawab
+        function disableAnswers() {
+            answerEls.forEach(answerEl => answerEl.disabled = true);
+            answerLabels.forEach(label => label.classList.add('disabled'));
+        }
+        
+        // Fungsi untuk mengaktifkan pilihan (untuk soal baru)
+        function enableAnswers() {
+            answerEls.forEach(answerEl => answerEl.disabled = false);
+            answerLabels.forEach(label => label.classList.remove('disabled'));
+        }
+
+        // Fungsi untuk menghapus centang
+        function deselectAnswers() {
+            answerEls.forEach(answerEl => answerEl.checked = false);
+        }
+
+        // Fungsi untuk mengecek jawaban mana yang dipilih
+        function getSelected() {
+            let answer = undefined;
+            answerEls.forEach(answerEl => {
+                if (answerEl.checked) {
+                    answer = answerEl.id; // Mengembalikan 'a', 'b', 'c', atau 'd'
+                }
+            });
+            return answer;
+        }
+
+        // --- 6. EVENT LISTENER UNTUK TOMBOL ---
+        // Ini adalah "otak" utamanya. Apa yang terjadi saat tombol diklik?
+        submitBtn.addEventListener('click', () => {
+            
+            // Logika Fase 1: Jika tombolnya "Kirim Jawaban"
+            if (submitBtn.innerText === 'Kirim Jawaban') {
+                const answer = getSelected(); // Cek jawaban
+                
+                if (answer) { // Jika sudah memilih
+                    disableAnswers(); // Kunci semua pilihan
+                    
+                    const currentQuizData = quizData[currentQuiz];
+                    const isCorrect = (answer === currentQuizData.correct);
+
+                    if (isCorrect) {
+                        score++;
+                        feedbackEl.innerHTML = `<b>Benar!</b> <br> ${currentQuizData.explanation}`;
+                        feedbackEl.style.color = '#28a745'; // Hijau
+                    } else {
+                        const correctText = currentQuizData[currentQuizData.correct];
+                        feedbackEl.innerHTML = `<b>Salah.</b> Jawaban yang benar adalah <b>${correctText}</b>. <br> ${currentQuizData.explanation}`;
+                        feedbackEl.style.color = '#dc3545'; // Merah
+                    }
+
+                    // Ubah tombol menjadi "Soal Berikutnya"
+                    submitBtn.innerText = 'Berikutnya'; 
+                    
+                } else {
+                    alert("Silahka jawab terlebih dahulu!"); // Peringatan jika belum memilih
+                }
+                
+            // Logika Fase 2: Jika tombolnya "Soal Berikutnya"
+            } else {
+                currentQuiz++; // Pindah ke soal selanjutnya
+
+                // Cek apakah soal masih ada
+                if (currentQuiz < quizData.length) {
+                    loadQuiz(); // Muat soal baru
+                } else {
+                    // Kuis selesai, tampilkan skor akhir
+                    quiz.innerHTML = `
+                        <div class="quiz-header" style="text-align: center;">
+                            <h2>Anda menjawab ${score} dari ${quizData.length} soal dengan benar!</h2>
+                            <button onclick="location.reload()" style="background-color: #007bff; color: white; border: none; padding: 1rem; font-size: 1rem; cursor: pointer; border-radius: 8px;">Ulangi Kuis</button>
+                        </div>
+                    `;
+                }
+            }
+        });
+
+        // --- 7. MEMULAI KUIS ---
+        // Panggil fungsi loadQuiz() pertama kali agar soal nomor 1 muncul
+        loadQuiz();
+
+    </script>
+</body>
+</html>
